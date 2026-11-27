@@ -1,5 +1,5 @@
 // Service worker EcoBank: cache cangkang aplikasi saja. api.php TIDAK pernah di-cache.
-const CACHE = 'ecobank-v1';
+const CACHE = 'ecobank-v2';
 const SHELL = ['./', './index.html', './assets/app.css', './assets/app.js', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png'];
 

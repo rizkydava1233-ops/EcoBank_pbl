@@ -55,3 +55,5 @@ nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px
 nav{overflow:hidden;white-space:nowrap;transition:width .35s cubic-bezier(.2,1,.3,1)}#app.in{transition:padding-left .35s cubic-bezier(.2,1,.3,1)}#app.in.cl{padding-left:116px}#app.cl nav{width:76px;padding-left:12px;padding-right:12px}#app.cl nav button{font-size:0;gap:0;justify-content:center;padding:13px 0}#app.cl nav button i{font-size:21px}#app.cl .nl{font-size:0;left:0;width:76px;justify-content:center}#app.cl .nl svg{font-size:28px}
 .stats{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .glass{max-width:none}}
+
+.still .glass,.still .bar i,.still .vb,.still .rw .em{animation:none}
