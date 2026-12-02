@@ -53,6 +53,7 @@ function pickup_done($in, $id) {
   $pts = 0;
   $tot = 0;
   foreach ($items as $i => $it) {
+    if (!is_numeric($kg[$i])) fail('Berat aktual ' . $it['type'] . ' belum diisi (isi 0 jika tidak ada)');
     $k = round((float)$kg[$i], 2);
     if ($k < 0 || $k > 1000) fail('Berat tidak valid');
     $done[] = ['type' => $it['type'], 'kg' => $k];

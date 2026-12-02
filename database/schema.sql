@@ -41,3 +41,8 @@ CREATE TABLE IF NOT EXISTS posts (
   kind TEXT NOT NULL DEFAULT 'edu' CHECK (kind IN ('edu','info')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS password_resets (
+  email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
+  attempts INT NOT NULL DEFAULT 0, sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_count INT NOT NULL DEFAULT 1, window_start TIMESTAMPTZ NOT NULL DEFAULT now()
+);

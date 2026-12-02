@@ -35,10 +35,6 @@ function state_show($in, $id) {
       'id' => (int)$x['id'], 'ic' => $x['ic'], 'name' => $x['name'], 'cost' => (int)$x['cost'],
       'stock0' => (int)$x['stock0'], 'stock' => (int)$x['stock'],
     ], q('SELECT *, stock0 - (SELECT COUNT(*) FROM redeems WHERE rid=rewards.id) AS stock FROM rewards ORDER BY id')->fetchAll()),
-    'posts' => array_map(fn($x) => [
-      'id' => (int)$x['id'], 'title' => $x['title'], 'body' => $x['body'], 'kind' => $x['kind'],
-      'date' => date('j/n/Y', strtotime($x['created_at'])),
-    ], q('SELECT * FROM posts ORDER BY id DESC LIMIT 30')->fetchAll()),
     'board' => array_map(fn($x) => ['id' => (int)$x['id'], 'name' => $x['name'], 'kg' => (float)$x['kg']],
       q("SELECT u.id,u.name,COALESCE(SUM(p.actual),0) AS kg FROM users u LEFT JOIN pickups p ON p.uid=u.id AND p.status='selesai' WHERE u.role='nasabah' AND u.status='aktif' GROUP BY u.id ORDER BY kg DESC, u.id LIMIT 5")->fetchAll()),
   ]]);

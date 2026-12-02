@@ -6,6 +6,7 @@ foreach (glob(__DIR__ . '/controllers/*.php') as $f) require $f;
 
 return [
   'state'         => 'state_show',
+  'public'        => 'public_show',
 
   'login'         => 'auth_login',
   'register'      => 'auth_register',
@@ -28,9 +29,12 @@ return [
   'reward.stock'  => 'reward_stock',
   'reward.delete' => 'reward_delete',
   'rates.save'    => 'rates_save',
+  'rate.add'      => 'rate_add',
+  'rate.delete'   => 'rate_delete',
 
-  'post.save'     => 'post_save',
-  'post.delete'   => 'post_delete',
+  'pw.request'    => 'pw_request',
+  'pw.verify'     => 'pw_verify',
+  'pw.reset'      => 'pw_reset',
 
   'img'           => 'media_image',
   'export'        => 'report_export',

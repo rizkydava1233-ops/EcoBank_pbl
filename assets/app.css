@@ -57,3 +57,5 @@ nav{overflow:hidden;white-space:nowrap;transition:width .35s cubic-bezier(.2,1,.
 .glass{max-width:none}}
 
 .still .glass,.still .bar i,.still .vb,.still .rw .em{animation:none}
+
+input.err,select.err{border-color:#d64545!important;box-shadow:0 0 0 3px rgba(214,69,69,.15)!important}

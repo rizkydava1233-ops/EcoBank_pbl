@@ -32,3 +32,25 @@ function rates_save($in, $id) {
   }
   out(['ok' => true]);
 }
+
+// Jenis sampah (tarif) yang bisa ditambah/dihapus admin.
+function rate_add($in, $id) {
+  need('admin');
+  $name = trim(preg_replace('/\s+/', ' ', (string)($in['name'] ?? '')));
+  $pts = (int)($in['points'] ?? 0);
+  if (mb_strlen($name) < 2 || mb_strlen($name) > 30 || !preg_match('/^[\p{L}\p{N} \-\/&()]+$/u', $name) || ctype_digit($name)) fail('Nama jenis 2-30 karakter (huruf/angka), tidak boleh hanya angka');
+  if ($pts < 1 || $pts > 100000) fail('Poin per kg harus 1 sampai 100.000');
+  if (q('SELECT 1 FROM rates WHERE lower(type)=lower(?)', [$name])->fetch()) fail('Jenis sampah ini sudah ada');
+  q('INSERT INTO rates(type,points) VALUES(?,?)', [$name, $pts]);
+  out(['ok' => true]);
+}
+
+function rate_delete($in, $id) {
+  need('admin');
+  $t = (string)($in['type'] ?? '');
+  if ((int)q('SELECT COUNT(*) FROM rates')->fetchColumn() <= 1) fail('Minimal harus ada satu jenis sampah');
+  $used = q("SELECT 1 FROM pickups p, jsonb_array_elements(p.items) e WHERE e->>'type'=? AND p.status IN ('menunggu','diterima','berangkat') LIMIT 1", [$t])->fetch();
+  if ($used) fail('Masih ada penjemputan aktif dengan jenis ini. Selesaikan atau batalkan dulu.');
+  q('DELETE FROM rates WHERE type=?', [$t]);
+  out(['ok' => true]);
+}

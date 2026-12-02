@@ -1,6 +1,6 @@
 // Service worker EcoBank: cache cangkang aplikasi saja. api.php TIDAK pernah di-cache.
-const CACHE = 'ecobank-v2';
-const SHELL = ['./', './index.html', './assets/app.css', './assets/app.js', './manifest.json',
+const CACHE = 'ecobank-v5';
+const SHELL = ['./', './index.html', './assets/app.css', './assets/app.js', './assets/landing.js', './assets/landing.css', './assets/locations.js', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png'];
 
 self.addEventListener('install', e => {
