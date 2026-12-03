@@ -11,7 +11,7 @@ function report_export($in, $id) {
   $o = fopen('php://output', 'w');
   fwrite($o, "\xEF\xBB\xBF");
   fputcsv($o, ['Tanggal', 'Nasabah', 'Petugas', 'Jenis', 'Berat (kg)', 'Poin'], ',', '"', '\\');
-  $rows = q("SELECT p.done, p.done_at, u.name un, t.name tn FROM pickups p JOIN users u ON u.id=p.uid LEFT JOIN users t ON t.id=p.pid WHERE p.status='selesai' AND to_char(p.done_at,'YYYY-MM')=? ORDER BY p.done_at, p.id", [$m]);
+  $rows = q("SELECT p.done, p.done_at, u.name un, t.name tn FROM pickups p JOIN users u ON u.id=p.uid LEFT JOIN users t ON t.id=p.pid WHERE p.status='selesai' AND DATE_FORMAT(p.done_at,'%Y-%m')=? ORDER BY p.done_at, p.id", [$m]);
   foreach ($rows as $r) {
     foreach (json_decode($r['done'], true) as $x) {
       fputcsv($o, [$r['done_at'], cs($r['un']), cs($r['tn']), $x['type'], $x['kg'], round($x['kg'] * ($rt[$x['type']] ?? 0))], ',', '"', '\\');

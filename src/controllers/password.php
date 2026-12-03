@@ -6,9 +6,10 @@ const PW_TTL_MIN = 15, PW_MAX_TRY = 5, PW_COOLDOWN_SEC = 60, PW_MAX_PER_HOUR = 5
 
 function pw_table() {
   q("CREATE TABLE IF NOT EXISTS password_resets (
-      email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
-      attempts INT NOT NULL DEFAULT 0, sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-      sent_count INT NOT NULL DEFAULT 1, window_start TIMESTAMPTZ NOT NULL DEFAULT now())");
+      email VARCHAR(190) NOT NULL PRIMARY KEY, code_hash VARCHAR(255) NOT NULL, expires_at DATETIME NOT NULL,
+      attempts INT NOT NULL DEFAULT 0, sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      sent_count INT NOT NULL DEFAULT 1, window_start DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
 function pw_email($in) {
@@ -23,15 +24,17 @@ function pw_request($in, $id) {
   pw_table();
   $u = q('SELECT id FROM users WHERE email=?', [$e])->fetch();
   if (!$u) { usleep(400000); out(['ok' => true]); }
-  $r = q('SELECT *, (sent_at > now() - make_interval(secs => ?)) AS cool, (window_start > now() - interval \'1 hour\') AS inwin FROM password_resets WHERE email=?', [PW_COOLDOWN_SEC, $e])->fetch();
+  $r = q('SELECT *, (sent_at > NOW() - INTERVAL ' . (int)PW_COOLDOWN_SEC . ' SECOND) AS cool, (window_start > NOW() - INTERVAL 1 HOUR) AS inwin FROM password_resets WHERE email=?', [$e])->fetch();
   if ($r && ($r['cool'] || ($r['inwin'] && (int)$r['sent_count'] >= PW_MAX_PER_HOUR))) out(['ok' => true]);
 
   $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-  q("INSERT INTO password_resets(email,code_hash,expires_at) VALUES(?,?, now() + make_interval(mins => ?))
-     ON CONFLICT (email) DO UPDATE SET code_hash=EXCLUDED.code_hash, expires_at=EXCLUDED.expires_at, attempts=0, sent_at=now(),
-       sent_count = CASE WHEN password_resets.window_start < now() - interval '1 hour' THEN 1 ELSE password_resets.sent_count + 1 END,
-       window_start = CASE WHEN password_resets.window_start < now() - interval '1 hour' THEN now() ELSE password_resets.window_start END",
-    [$e, password_hash($code, PASSWORD_DEFAULT), PW_TTL_MIN]);
+  // Urutan SET penting di MySQL: sent_count dihitung sebelum window_start diubah
+  q('INSERT INTO password_resets(email,code_hash,expires_at) VALUES(?,?, NOW() + INTERVAL ' . (int)PW_TTL_MIN . ' MINUTE)
+     ON DUPLICATE KEY UPDATE code_hash=VALUES(code_hash), expires_at=VALUES(expires_at), attempts=0,
+       sent_count = IF(window_start < NOW() - INTERVAL 1 HOUR, 1, sent_count + 1),
+       window_start = IF(window_start < NOW() - INTERVAL 1 HOUR, NOW(), window_start),
+       sent_at = NOW()',
+    [$e, password_hash($code, PASSWORD_DEFAULT)]);
   try {
     $sent = send_mail($e, 'Kode reset kata sandi EcoBank',
       "Kode verifikasi kamu: $code\n\nKode berlaku " . PW_TTL_MIN . " menit. Jangan bagikan kode ini ke siapa pun.\nJika kamu tidak meminta reset kata sandi, abaikan email ini.");
@@ -48,7 +51,7 @@ function pw_request($in, $id) {
 // Cek kode tanpa menghapusnya. Salah lebih dari PW_MAX_TRY kali: kode hangus.
 function pw_check($e, $code) {
   pw_table();
-  $r = q('SELECT *, (expires_at > now()) AS valid FROM password_resets WHERE email=?', [$e])->fetch();
+  $r = q('SELECT *, (expires_at > NOW()) AS valid FROM password_resets WHERE email=?', [$e])->fetch();
   if (!$r || !$r['valid'] || (int)$r['attempts'] >= PW_MAX_TRY) fail('Kode salah atau sudah kedaluwarsa. Minta kode baru.', 400);
   if (!preg_match('/^\d{6}$/', (string)$code) || !password_verify($code, $r['code_hash'])) {
     q('UPDATE password_resets SET attempts = attempts + 1 WHERE email=?', [$e]);

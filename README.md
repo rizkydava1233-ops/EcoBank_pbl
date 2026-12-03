@@ -1,4 +1,4 @@
-# EcoBank - Bank Sampah Digital (PHP + PostgreSQL)
+# EcoBank - Bank Sampah Digital (PHP + MySQL, siap InfinityFree)
 
 ## Struktur
 ```
@@ -9,7 +9,7 @@ ecobank/
   api.php               titik masuk API (front controller, ~20 baris)
   config.php            pengaturan koneksi database
   setup.php             pembuat database, tabel, dan data awal (jalankan sekali)
-  database/schema.sql   skema tabel PostgreSQL
+  database/schema.sql   skema tabel MySQL
   src/
     bootstrap.php       pengaturan PHP, sesi, polyfill, penangan error
     response.php        out(), fail(), dbg()  (keluaran JSON)
@@ -35,14 +35,18 @@ ecobank/
 
 Front-end tidak perlu diubah: URL tetap `api.php?a=nama-aksi`.
 
-## Menjalankan di Laragon
-1. Salin folder ini ke `C:\laragon\www\ecobank`.
-2. Pastikan PostgreSQL berjalan dan ekstensi PHP `pdo_pgsql` aktif
-   (Laragon: Menu > PHP > Extensions > centang `pdo_pgsql`, lalu restart Apache).
-3. Sesuaikan `config.php` (host, port, user, password PostgreSQL).
-4. Buka `http://localhost/ecobank/setup.php` sekali. Ini membuat database `ecobank`, tabel, dan data awal,
-   lalu membuat file `setup.lock`.
-5. Buka `http://localhost/ecobank/` dan masuk.
+## Hosting di InfinityFree
+1. **Buat database**: Client Area > akun hosting > *MySQL Databases* > buat database (mis. `ecobank`).
+   Catat: *MySQL Hostname* (mis. `sql306.infinityfree.com`), nama database lengkap (`if0_XXXXXXXX_ecobank`), dan username (`if0_XXXXXXXX`).
+2. **Isi `config.php`**: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` (password akun hosting).
+3. **Upload** *isi* folder ini (bukan foldernya) ke folder `htdocs` lewat File Manager atau FTP (FileZilla). Hapus `index2.html` bawaan.
+4. Buka `https://domainmu/setup.php` sekali. Tabel dan data awal akan dibuat.
+5. **Hapus `setup.php`** dari htdocs, lalu buka `https://domainmu/`.
+
+Masalah umum: "Koneksi database gagal" = isi `config.php` belum persis sama dengan panel (set `DEBUG` ke `true` sementara untuk melihat detailnya).
+
+## Menjalankan lokal (XAMPP/Laragon)
+Buat database MySQL kosong, sesuaikan `config.php` (host `127.0.0.1`, user `root`), lalu buka `setup.php`.
 
 ## Akun demo
 | Peran | Email | Sandi |

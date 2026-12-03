@@ -49,7 +49,10 @@ function rate_delete($in, $id) {
   need('admin');
   $t = (string)($in['type'] ?? '');
   if ((int)q('SELECT COUNT(*) FROM rates')->fetchColumn() <= 1) fail('Minimal harus ada satu jenis sampah');
-  $used = q("SELECT 1 FROM pickups p, jsonb_array_elements(p.items) e WHERE e->>'type'=? AND p.status IN ('menunggu','diterima','berangkat') LIMIT 1", [$t])->fetch();
+  $used = false;
+  foreach (q("SELECT items FROM pickups WHERE status IN ('menunggu','diterima','berangkat')") as $row) {
+    foreach ((array)json_decode($row['items'], true) as $it) if (($it['type'] ?? null) === $t) { $used = true; break 2; }
+  }
   if ($used) fail('Masih ada penjemputan aktif dengan jenis ini. Selesaikan atau batalkan dulu.');
   q('DELETE FROM rates WHERE type=?', [$t]);
   out(['ok' => true]);

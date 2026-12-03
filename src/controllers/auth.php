@@ -19,8 +19,9 @@ function auth_register($in, $id) {
   if ($name === '' || mb_strlen($name) > 80 || !filter_var($e, FILTER_VALIDATE_EMAIL) || strlen($p) < 6 || !in_array($role, ['nasabah', 'petugas'])) fail('Data pendaftaran tidak lengkap atau tidak valid');
   if (q('SELECT 1 FROM users WHERE email=?', [$e])->fetch()) fail('Email sudah terdaftar');
   $st = $role === 'petugas' ? 'menunggu' : 'aktif';
-  $nid = q('INSERT INTO users(name,email,pass_hash,role,status,addr) VALUES(?,?,?,?,?,?) RETURNING id',
-    [$name, $e, password_hash($p, PASSWORD_DEFAULT), $role, $st, mb_substr(trim($in['addr'] ?? ''), 0, 300)])->fetchColumn();
+  q('INSERT INTO users(name,email,pass_hash,role,status,addr) VALUES(?,?,?,?,?,?)',
+    [$name, $e, password_hash($p, PASSWORD_DEFAULT), $role, $st, mb_substr(trim($in['addr'] ?? ''), 0, 300)]);
+  $nid = db()->lastInsertId();
   if ($st === 'aktif') { session_regenerate_id(true); $_SESSION['uid'] = (int)$nid; }
   out(['ok' => true, 'pending' => $st === 'menunggu']);
 }

@@ -1,0 +1,4 @@
+# Blokir file internal agar tidak bisa diunduh lewat browser
+<FilesMatch "\.(lock|md|sql|log)$">
+  Require all denied
+</FilesMatch>

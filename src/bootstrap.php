@@ -16,7 +16,8 @@ header('X-Content-Type-Options: nosniff');
 // Folder sesi Laragon kadang tidak ada
 $sp = session_save_path();
 if (!$sp || !is_dir($sp) || !is_writable($sp)) session_save_path(sys_get_temp_dir());
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/', 'secure' => $https]);
 session_start();
 
 if (!function_exists('mb_strlen')) {
